@@ -1,6 +1,7 @@
 from flask import Flask
 from config import Config
 from io_flask_toolkit import IoFlaskToolkit
+from io_flask_toolkit.io_logging import IoAppLogging
 from io_flask_toolkit.io_db import IoDatabase
 from io_flask_toolkit.io_extras import IoInMemoryDatabase
 
@@ -27,6 +28,16 @@ def __setup_in_memory_databases(app: Flask):
     auth_in_memo_db.setup(server_address=in_memory_db_address,
                           server_port=in_memory_db_port,
                           flush=False if is_debug else True)
+    
+
+def __setup_app_logging(app: Flask):
+    app_logging = IoAppLogging(
+        app=app,
+        logs_filename="app.log",
+        logs_path=app.config.get("LOGS_DIR_PATH"),
+        backup_log_files_count=3)
+
+    app_logging.setup()
 
 
 def __setup_db(app: Flask):
@@ -42,6 +53,7 @@ def create_app(config_class=Config):
 
     from io_flask_app import models
 
+    __setup_app_logging(app)
     __setup_in_memory_databases(app)
     __setup_db(app)
 
@@ -53,6 +65,6 @@ def create_app(config_class=Config):
 
         io_flask_toolkit.init_app(app=app)
 
-        # app.logger.info(msg="app has been created")
+        app.logger.info(msg="app has been created")
 
         return app
