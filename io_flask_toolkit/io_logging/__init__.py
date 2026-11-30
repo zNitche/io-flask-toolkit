@@ -1,2 +1,2 @@
-from io_flask_toolkit.io_logging.app_logging import AppLogging
-from io_flask_toolkit.io_logging.logger import Logger
+from io_flask_toolkit.io_logging.io_app_logging import IoAppLogging
+from io_flask_toolkit.io_logging.io_logger import IoLogger

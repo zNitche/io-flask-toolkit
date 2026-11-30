@@ -3,7 +3,7 @@ from flask.logging import create_logger
 from io_flask_toolkit.io_logging import common
 
 
-class AppLogging:
+class IoAppLogging:
     def __init__(self,
                  app: Flask,
                  logs_filename: str | None = None,

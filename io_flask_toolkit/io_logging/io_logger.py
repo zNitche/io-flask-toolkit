@@ -4,7 +4,7 @@ from io_flask_toolkit.io_logging import common
 from io_flask_toolkit.io_logging.adapters import ExtendableLogsAdapter
 
 
-class Logger:
+class IoLogger:
     def __init__(self):
         # set via init() method
         self.debug_mode = False
@@ -48,7 +48,7 @@ class Logger:
     @staticmethod
     def get_expandable_logger(logger_name: str, extra: dict[str, Any], logs_path: str | None = None,
                               logs_filename: str | None = None, backup_log_files_count: int | None = None):
-        logger = Logger()
+        logger = IoLogger()
         logger.init(logger_name=logger_name, logs_filename=logs_filename,
                     backup_log_files_count=backup_log_files_count, logs_path=logs_path)
 
@@ -57,7 +57,7 @@ class Logger:
     @staticmethod
     def get_logger(logger_name: str, logs_path: str | None = None,
                    logs_filename: str | None = None, backup_log_files_count: int | None = None):
-        logger = Logger()
+        logger = IoLogger()
         logger.init(logger_name=logger_name, logs_filename=logs_filename,
                     backup_log_files_count=backup_log_files_count, logs_path=logs_path)
 
