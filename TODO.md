@@ -16,7 +16,9 @@
 - 
 
 ##### io_i18n
-- [ ] remove i18n from session details, add lang query param via bundled decorator
+- [ ] customization
+- [ ] registration hooks
+- [x] remove i18n from session details, add lang query param via bundled decorator
 
 ##### io_forms
 - [ ] more built-in inputs like select & radio

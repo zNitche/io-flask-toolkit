@@ -199,12 +199,5 @@ class IoAuthenticationManager:
 
         return s
 
-    def clear_session(self, complete_wipe=False):
-        if complete_wipe:
-            session.clear()
-
-        else:
-            lang = session.get("io_lang")
-            session.clear()
-
-            session["io_lang"] = lang
+    def clear_session(self):
+        session.clear()

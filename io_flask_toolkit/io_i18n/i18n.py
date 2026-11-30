@@ -1,7 +1,7 @@
 from typing import Any
 import os
 import json
-from flask import Flask, has_app_context, session
+from flask import Flask, has_app_context, request
 
 
 class I18n:
@@ -31,7 +31,7 @@ class I18n:
             raise Exception(
                 "i18n context processor called outside app context")
 
-        language_key = session.get("io_lang")
+        language_key = request.args.get("lang")
 
         if not language_key:
             return i18n_key
@@ -68,10 +68,10 @@ class I18n:
             raise Exception(
                 "i18n before request handler called outside app context")
 
-        language_key = session.get("io_lang")
+        language_key = request.args.get("lang")
 
-        if not language_key or language_key not in self.__translations.keys():
-            session["io_lang"] = self.default_lang
+        # if not language_key or language_key not in self.__translations.keys():
+        #     session["io_lang"] = self.default_lang
 
     def setup(self, app: Flask):
         self.__load_translations()
