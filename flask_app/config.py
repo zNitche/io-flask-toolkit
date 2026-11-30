@@ -14,6 +14,11 @@ class Config:
     APP_DIR_PATH = os.path.join(CURRENT_DIR, "io_flask_app")
     MIGRATIONS_DIR_PATH = os.path.join(CURRENT_DIR, "database", "migrations")
 
+    DEBUG_MODE = int(os.getenv("DEBUG", 0))
+
     LOGS_DIR_PATH = os.path.join(CURRENT_DIR, "logs")
+
+    WHIMDB_SERVER_ADDRESS = os.getenv("WHIMDB_SERVER_ADDRESS")
+    WHIMDB_SERVER_PORT = int(os.getenv("WHIMDB_SERVER_PORT", -1))
 
     IO_SQLALCHEMY_DATABASE_URL = f"sqlite:////{CURRENT_DIR}/database/app.db"

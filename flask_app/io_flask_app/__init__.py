@@ -6,7 +6,7 @@ from io_flask_toolkit.io_extras import IoInMemoryDatabase
 
 
 db = IoDatabase()
-auth_db = IoInMemoryDatabase(db_id=1)
+auth_in_memo_db = IoInMemoryDatabase(db_id=1)
 
 io_flask_toolkit = IoFlaskToolkit()
 
@@ -14,13 +14,23 @@ io_flask_toolkit = IoFlaskToolkit()
 def __register_blueprints(app: Flask):
     from io_flask_app import blueprints
 
+    app.register_blueprint(blueprints.errors_blueprint)
     app.register_blueprint(blueprints.core_blueprint)
 
 
-def __setup_db(app: Flask):
-    from io_flask_app import models
+def __setup_in_memory_databases(app: Flask):
+    is_debug = app.config.get("DEBUG_MODE", False)
 
-    db.setup(app.config["DATABASE_URI"])
+    in_memory_db_address = app.config["WHIMDB_SERVER_ADDRESS"]
+    in_memory_db_port = app.config["WHIMDB_SERVER_PORT"]
+
+    auth_in_memo_db.setup(server_address=in_memory_db_address,
+                          server_port=in_memory_db_port,
+                          flush=False if is_debug else True)
+
+
+def __setup_db(app: Flask):
+    db.setup(app.config["IO_SQLALCHEMY_DATABASE_URL"])
     db.create_all()
 
 
@@ -30,10 +40,17 @@ def create_app(config_class=Config):
     app.secret_key = "debug_secret"
     app.config.from_object(config_class)
 
+    from io_flask_app import models
+
+    __setup_in_memory_databases(app)
     __setup_db(app)
 
     with app.app_context():
         __register_blueprints(app)
+
+        io_flask_toolkit.init_io_authentication(
+            in_memory_db=auth_in_memo_db, user_model=models.User)
+
         io_flask_toolkit.init_app(app=app)
 
         # app.logger.info(msg="app has been created")
