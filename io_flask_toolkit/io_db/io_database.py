@@ -10,8 +10,8 @@ class IoDatabase:
         self.session_maker: sessionmaker[Session] | None = None
         self.session: scoped_session[Session] = None  # type: ignore
 
-    def setup(self, db_uri):
-        self.engine = create_engine(db_uri)
+    def setup(self, db_url: str):
+        self.engine = create_engine(db_url)
         self.session_maker = self.__create_session_maker()
         self.session = self.get_session()
 
@@ -39,13 +39,13 @@ class IoDatabase:
 
             self.session.remove()
 
-    def update_instance(self, instance, update_dict):
+    def update_instance(self, instance: object, update_dict: dict):
         for key, value in update_dict.items():
             setattr(instance, key, value)
 
         self.commit()
 
-    def add(self, obj, commit_on_completion=True):
+    def add(self, obj: object, commit_on_completion=True):
         if self.session is None:
             raise Exception("session doesn't exist!")
 
@@ -54,7 +54,7 @@ class IoDatabase:
         if commit_on_completion:
             self.commit()
 
-    def remove(self, obj, commit_on_completion=True):
+    def remove(self, obj: object, commit_on_completion=True):
         if self.session is None:
             raise Exception("session doesn't exist!")
 

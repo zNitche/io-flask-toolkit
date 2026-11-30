@@ -6,7 +6,7 @@ def main():
     from io_flask_app import models
 
     db = IoDatabase()
-    db.setup(Config.DATABASE_URI)
+    db.setup(Config.IO_SQLALCHEMY_DATABASE_URL)
 
     if db.engine is None:
         raise Exception("can't create database engine, exiting...")
