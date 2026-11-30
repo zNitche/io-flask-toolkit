@@ -36,10 +36,6 @@ class IoAuthenticationManager:
         self.__default_auth_token_ttl = 600
         self.__auth_db = auth_db
 
-    def setup(self, default_auth_token_ttl: None | int = 600):
-        if default_auth_token_ttl is not None:
-            self.__default_auth_token_ttl = default_auth_token_ttl
-
     def get_auth_db_key_pattern(self, token: str | None = None, user_id: int | None = None):
         return f"user:{'(.*)' if user_id is None else user_id}:{'(.*)' if token is None else token}:"
 
