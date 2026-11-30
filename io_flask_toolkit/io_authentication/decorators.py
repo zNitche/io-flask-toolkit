@@ -5,10 +5,6 @@ from io_flask_toolkit import FLASK_EXTENSION_NAME
 from flask import redirect, url_for, session, abort, g, request, current_app
 
 
-def __get_auth_manager() -> IoAuthenticationManager:
-    return current_app.extensions[FLASK_EXTENSION_NAME].authentication_manager
-
-
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -17,7 +13,7 @@ def login_required(f):
         if not auth_token:
             abort(401)
 
-        authentication_manager = __get_auth_manager()
+        authentication_manager = IoAuthenticationManager.get_from_current_app()
         current_user = authentication_manager.user_for_token(auth_token)
 
         if not current_user:
@@ -36,7 +32,7 @@ def login_required(f):
 def anonymous_only(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        authentication_manager = __get_auth_manager()
+        authentication_manager = IoAuthenticationManager.get_from_current_app()
         auth_token = session.get("io_auth_token")
 
         if auth_token and authentication_manager.token_exists(auth_token):
@@ -49,7 +45,7 @@ def anonymous_only(f):
 def password_authentication_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        authentication_manager = __get_auth_manager()
+        authentication_manager = IoAuthenticationManager.get_from_current_app()
 
         origin_url = request.base_url
         referrer_url = request.referrer
@@ -61,7 +57,8 @@ def password_authentication_required(f):
         if authentication_manager.password_authentication_route is None:
             raise Exception("password_authentication_route is set to None")
 
-        password_auth_page_url = url_for(authentication_manager.password_authentication_route)
+        password_auth_page_url = url_for(
+            authentication_manager.password_authentication_route)
         last_auth = authentication_manager.get_last_password_authentication()
 
         if not last_auth:
