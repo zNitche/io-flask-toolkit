@@ -21,4 +21,10 @@ class Config:
     WHIMDB_SERVER_ADDRESS = os.getenv("WHIMDB_SERVER_ADDRESS")
     WHIMDB_SERVER_PORT = int(os.getenv("WHIMDB_SERVER_PORT", -1))
 
+    # io db
     IO_SQLALCHEMY_DATABASE_URL = f"sqlite:////{CURRENT_DIR}/database/app.db"
+
+    # io auth
+    IO_AUTHENTICATION_LOGGED_IN_ROUTE = "core.root"
+    IO_AUTHENTICATION_PASSWORD_CHECK_ROUTE = None
+    IO_AUTHENTICATION_DEFAULT_AUTH_TOKEN_TTL = 500

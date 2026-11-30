@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from flask import g, session
 from io_flask_toolkit.io_extras import IoInMemoryDatabase
-from io_flask_toolkit.io_authentication.models.io_base_user_model import IoBaseUserModel 
+from io_flask_toolkit.io_authentication.models.io_base_user_model import IoBaseUserModel
 
 
 @dataclass
@@ -26,14 +26,15 @@ class IoAuthenticationManager:
     def __init__(self, auth_db: IoInMemoryDatabase,
                  user_model: type[IoBaseUserModel],
                  logged_in_route: str,
-                 password_authentication_route: str | None = None):
+                 password_authentication_route: str | None = None,
+                 default_auth_token_ttl: int = 600):
 
         self.user_model = user_model
 
         self.logged_in_route = logged_in_route
         self.password_authentication_route = password_authentication_route
 
-        self.__default_auth_token_ttl = 600
+        self.__default_auth_token_ttl = default_auth_token_ttl
         self.__auth_db = auth_db
 
     def get_auth_db_key_pattern(self, token: str | None = None, user_id: int | None = None):

@@ -49,7 +49,7 @@ def create_app(config_class=Config):
         __register_blueprints(app)
 
         io_flask_toolkit.init_io_authentication(
-            in_memory_db=auth_in_memo_db, user_model=models.User)
+            app=app, in_memory_db=auth_in_memo_db, user_model=models.User)
 
         io_flask_toolkit.init_app(app=app)
 

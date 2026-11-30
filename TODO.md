@@ -4,7 +4,7 @@
 - [ ] safeguards for modules imports for non 'all' installation
 
 #### io_authentication
-- [ ] IoAuthenticationManager customization (via direct class args or flask config)
+- [x] IoAuthenticationManager customization (via direct class args or flask config)
 
 ##### io_csrf
 - [ ] CSRF class customization
