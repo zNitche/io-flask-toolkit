@@ -13,7 +13,7 @@
 -
 
 ##### io_extras
-- 
+- [ ] add static files caching to io_extras
 
 ##### io_i18n
 - [x] customization

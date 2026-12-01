@@ -44,6 +44,16 @@ def __setup_db(app: Flask):
     db.setup(app.config["IO_SQLALCHEMY_DATABASE_URL"])
     db.create_all()
 
+    app.teardown_appcontext(db.close_session)
+
+
+def __setup_io_flask_toolkit(app: Flask, db_models):
+    io_flask_toolkit.init_io_authentication(
+            app=app, in_memory_db=auth_in_memo_db, user_model=db_models.User)
+    io_flask_toolkit.init_io_i18n(app=app, translations_path="./lang")
+
+    io_flask_toolkit.init_app(app=app)
+
 
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=False)
@@ -59,12 +69,7 @@ def create_app(config_class=Config):
 
     with app.app_context():
         __register_blueprints(app)
-
-        io_flask_toolkit.init_io_authentication(
-            app=app, in_memory_db=auth_in_memo_db, user_model=models.User)
-        io_flask_toolkit.init_io_i18n(app=app, translations_path="./lang")
-        
-        io_flask_toolkit.init_app(app=app)
+        __setup_io_flask_toolkit(app, models)
 
         app.logger.info(msg="app has been created")
 
