@@ -3,7 +3,6 @@ from uuid import uuid4
 from dataclasses import dataclass
 from datetime import datetime
 from flask import g, session, current_app
-from io_flask_toolkit import FLASK_EXTENSION_NAME
 from io_flask_toolkit.io_extras import IoInMemoryDatabase
 from io_flask_toolkit.io_authentication.models.io_base_user_model import IoBaseUserModel
 
@@ -40,6 +39,8 @@ class IoAuthenticationManager:
 
     @staticmethod
     def get_from_current_app() -> IoAuthenticationManager:
+        from io_flask_toolkit import FLASK_EXTENSION_NAME
+
         return current_app.extensions[FLASK_EXTENSION_NAME].authentication_manager
 
     def get_auth_db_key_pattern(self, token: str | None = None, user_id: int | None = None):
@@ -95,7 +96,7 @@ class IoAuthenticationManager:
             return None
 
         if ":" in token:
-            raise Exception("':' not allowed in auth token")
+            raise Exception("[IoAuth] ':' not allowed in auth token")
 
         auth_key = self.__auth_db.get_key_for_pattern(
             pattern=self.get_auth_db_key_pattern(token=token))
