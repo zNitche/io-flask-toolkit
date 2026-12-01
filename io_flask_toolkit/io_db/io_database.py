@@ -17,18 +17,17 @@ class IoDatabase:
 
     def create_all(self):
         if self.session is None or self.engine is None:
-            raise Exception("session doesn't exist!")
+            raise Exception("[IoDatabase] session doesn't exist!")
 
         IoModelBase.metadata.create_all(bind=self.engine)
         IoModelBase.get_db_session = lambda: self.session
-
 
     def __create_session_maker(self):
         return sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
 
     def get_session(self):
         if self.session_maker is None:
-            raise Exception("session_maker doesn't exist!")
+            raise Exception("[IoDatabase] session_maker doesn't exist!")
 
         return scoped_session(self.session_maker)
 
@@ -47,7 +46,7 @@ class IoDatabase:
 
     def add(self, obj: object, commit_on_completion=True):
         if self.session is None:
-            raise Exception("session doesn't exist!")
+            raise Exception("[IoDatabase] session doesn't exist!")
 
         self.session.add(obj)
 
@@ -56,7 +55,7 @@ class IoDatabase:
 
     def remove(self, obj: object, commit_on_completion=True):
         if self.session is None:
-            raise Exception("session doesn't exist!")
+            raise Exception("[IoDatabase] session doesn't exist!")
 
         self.session.delete(obj)
 
@@ -65,7 +64,7 @@ class IoDatabase:
 
     def commit(self):
         if self.session is None:
-            raise Exception("session doesn't exist!")
+            raise Exception("[IoDatabase] session doesn't exist!")
 
         try:
             self.session.commit()

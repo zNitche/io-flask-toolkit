@@ -55,12 +55,17 @@ class IoFlaskToolkit:
                              lang_query_key=lang_query_key, default_lang=default_lang)
         self.__i18n.setup(app)
 
-    def before_request(self):
+    def __before_request(self):
         if self.__i18n:
             res = self.__i18n.before_request()
             if res is not None:
                 return res
+            
+    def __teardown_appcontext(self, exception=None):
+        pass
 
     def init_app(self, app: Flask):
-        app.before_request(self.before_request)
+        app.before_request(self.__before_request)
+        app.teardown_appcontext(self.__teardown_appcontext)
+
         app.extensions[FLASK_EXTENSION_NAME] = self
