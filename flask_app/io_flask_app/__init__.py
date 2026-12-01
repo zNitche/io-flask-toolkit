@@ -62,7 +62,8 @@ def create_app(config_class=Config):
 
         io_flask_toolkit.init_io_authentication(
             app=app, in_memory_db=auth_in_memo_db, user_model=models.User)
-
+        io_flask_toolkit.init_io_i18n(app=app, translations_path="./lang")
+        
         io_flask_toolkit.init_app(app=app)
 
         app.logger.info(msg="app has been created")
