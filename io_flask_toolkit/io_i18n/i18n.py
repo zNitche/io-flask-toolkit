@@ -1,25 +1,39 @@
 from typing import Any
 import os
 import json
-from flask import Flask, has_app_context, request
+from flask import Flask, has_app_context, request, redirect, current_app
+from urllib.parse import urlencode
 
 
-class I18n:
-    def __init__(self, translations_path: str, default_lang: str = "en"):
-        self.default_lang = default_lang
-        self.translations_path = translations_path
+class IoI18n:
+    def __init__(self, translations_path: str,
+                 lang_query_key: str = "lang", default_lang: str = "en"):
+
+        self.__lang_query_key = lang_query_key
+        self.__default_lang = default_lang
+        self.__translations_path = translations_path
 
         self.__translations: dict[str, dict[str, Any]] = {}
 
-    def __load_translations(self):
-        if not os.path.exists(self.translations_path):
-            raise Exception(
-                f"translations directory {self.translations_path} doesn't exist")
+    @property
+    def lang_query_key(self):
+        return self.__lang_query_key
 
-        for file in os.listdir(self.translations_path):
+    @staticmethod
+    def get_from_current_app() -> IoI18n:
+        from io_flask_toolkit import FLASK_EXTENSION_NAME
+
+        return current_app.extensions[FLASK_EXTENSION_NAME].i18n
+
+    def __load_translations(self):
+        if not os.path.exists(self.__translations_path):
+            raise Exception(
+                f"[IoI18n] translations directory {self.__translations_path} doesn't exist")
+
+        for file in os.listdir(self.__translations_path):
             if file.endswith(".json"):
                 translation_label = file.replace(".json", "")
-                file_path = os.path.join(self.translations_path, file)
+                file_path = os.path.join(self.__translations_path, file)
 
                 with open(file_path, "r") as i18n_file:
                     json_content = json.loads(i18n_file.read())
@@ -29,9 +43,9 @@ class I18n:
     def t(self, i18n_key: str, format: dict[str, str | int] | None = None) -> str:
         if not has_app_context():
             raise Exception(
-                "i18n context processor called outside app context")
+                "[IoI18n] i18n context processor called outside app context")
 
-        language_key = request.args.get("lang")
+        language_key = request.args.get(self.__lang_query_key)
 
         if not language_key:
             return i18n_key
@@ -63,21 +77,27 @@ class I18n:
 
         return current_i18n_item
 
-    def before_request(self):
-        if not has_app_context():
-            raise Exception(
-                "i18n before request handler called outside app context")
-
-        language_key = request.args.get("lang")
-
-        # if not language_key or language_key not in self.__translations.keys():
-        #     session["io_lang"] = self.default_lang
-
     def setup(self, app: Flask):
         self.__load_translations()
         app.logger.info(
             f"[I18n] {len(self.__translations.keys())} translation files has been loaded")
 
-        app.context_processor(lambda: {"i18n": self.t})
+        app.context_processor(lambda: {"io_i18n": self.t})
 
         app.logger.info("[I18n] has been initialized")
+
+    def before_request(self):
+        if not has_app_context():
+            raise Exception(
+                "[IoI18n] i18n before request handler called outside app context")
+
+        current_req_lang_key = request.args.get(self.__lang_query_key)
+        if (current_req_lang_key is not None) and (current_req_lang_key in self.__translations.keys()):
+            return
+
+        query_params = request.args.to_dict()
+        query_params[self.__lang_query_key] = self.__default_lang
+
+        target_url = f"{request.path}?{urlencode(query_params)}"
+
+        return redirect(target_url, code=302)
