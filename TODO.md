@@ -1,6 +1,6 @@
 ### toolkit
 
-- [ ] IoFlaskToolkit - modules customization (like __setup_io_authentication())
+- [x] IoFlaskToolkit - modules customization (like __setup_io_authentication())
 - [ ] safeguards for modules imports for non 'all' installation
 
 #### io_authentication
@@ -25,6 +25,9 @@
 
 ##### io_logging
 -
+
+##### io_cors
+ToDo
 
 ### flask app
 - [ ] integration of all modules & example usage
