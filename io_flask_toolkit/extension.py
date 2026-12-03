@@ -18,9 +18,28 @@ class IoFlaskToolkit:
         self.__authentication_manager: IoAuthenticationManager | None = None
         self.__i18n: IoI18n | None = None
 
+    @property
+    def modules(self):
+        return [self.__authentication_manager, self.__i18n]
+
     @staticmethod
     def get_from_current_app() -> IoFlaskToolkit:
-        return current_app.extensions[FLASK_EXTENSION_NAME]
+        extension = current_app.extensions.get(FLASK_EXTENSION_NAME)
+
+        if not extension:
+            raise Exception("IoFlaskToolkit has not been initialized")
+
+        return extension
+    
+    @staticmethod
+    def get_module_from_current_app[T](mod: type[T]) -> T:
+        extension = IoFlaskToolkit.get_from_current_app()
+
+        for module in extension.modules:
+            if isinstance(module, mod):
+                return module
+            
+        raise Exception(f"no available module for {mod.__name__}")
 
     @property
     def i18n(self):

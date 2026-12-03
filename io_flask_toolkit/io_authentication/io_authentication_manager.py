@@ -2,7 +2,8 @@ import secrets
 from uuid import uuid4
 from dataclasses import dataclass
 from datetime import datetime
-from flask import g, session, current_app
+from flask import g, session
+from io_flask_toolkit.extension_module import ExtensionModule
 from io_flask_toolkit.io_extras import IoInMemoryDatabase
 from io_flask_toolkit.io_authentication.models.io_base_user_model import IoBaseUserModel
 
@@ -22,7 +23,7 @@ class UserSessionsDetails:
     is_current: bool
 
 
-class IoAuthenticationManager:
+class IoAuthenticationManager(ExtensionModule):
     def __init__(self, auth_db: IoInMemoryDatabase,
                  user_model: type[IoBaseUserModel],
                  logged_in_route: str,
@@ -36,12 +37,6 @@ class IoAuthenticationManager:
 
         self.__default_auth_token_ttl = default_auth_token_ttl
         self.__auth_db = auth_db
-
-    @staticmethod
-    def get_from_current_app() -> IoAuthenticationManager:
-        from io_flask_toolkit import FLASK_EXTENSION_NAME
-
-        return current_app.extensions[FLASK_EXTENSION_NAME].authentication_manager
 
     def get_auth_db_key_pattern(self, token: str | None = None, user_id: int | None = None):
         return f"user:{'(.*)' if user_id is None else user_id}:{'(.*)' if token is None else token}:"

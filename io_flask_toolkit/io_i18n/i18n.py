@@ -1,11 +1,12 @@
 from typing import Any
 import os
 import json
-from flask import Flask, has_app_context, request, redirect, current_app
+from flask import Flask, has_app_context, request, redirect
+from io_flask_toolkit.extension_module import ExtensionModule
 from urllib.parse import urlencode
 
 
-class IoI18n:
+class IoI18n(ExtensionModule):
     def __init__(self, translations_path: str,
                  lang_query_key: str = "lang", default_lang: str = "en"):
 
@@ -18,12 +19,6 @@ class IoI18n:
     @property
     def lang_query_key(self):
         return self.__lang_query_key
-
-    @staticmethod
-    def get_from_current_app() -> IoI18n:
-        from io_flask_toolkit import FLASK_EXTENSION_NAME
-
-        return current_app.extensions[FLASK_EXTENSION_NAME].i18n
 
     def __load_translations(self):
         if not os.path.exists(self.__translations_path):
