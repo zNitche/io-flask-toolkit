@@ -7,7 +7,7 @@
 - [x] IoAuthenticationManager customization (via direct class args or flask config)
 
 ##### io_csrf
-- [ ] CSRF class customization
+- [x] CSRF class customization
 
 ##### io_db
 -

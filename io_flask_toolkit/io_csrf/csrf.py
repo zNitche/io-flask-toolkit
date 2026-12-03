@@ -1,69 +1,90 @@
 from flask import Flask, current_app, session, request, g
 from itsdangerous import URLSafeTimedSerializer
 import secrets
+from dataclasses import dataclass
 from io_flask_toolkit.io_csrf.exceptions import CSRFValidationException
 
-CSRF_TOKEN_SALT = "ioo"
-CSRF_TOKEN_FIELD_NAME = "csrf_token"
-CSRF_TOKEN_FIELD_NAME_KEY = "CSRF_TOKEN_FIELD_NAME"
-CSRF_TOKEN_HTTP_HEADER_NAME = "X-CSRF-TOKEN"
+DEFAULT_CSRF_TOKEN_TTL = 600  # 10min
+DEFAULT_CSRF_TOKEN_SALT = "io_flask_toolkit_salt"
+DEFAULT_CSRF_TOKEN_FIELD_NAME = "io_csrf_token"
+DEFAULT_CSRF_TOKEN_HTTP_HEADER_NAME = "X-IO-CSRF-TOKEN"
+DEFAULT_CSRF_BARE_TOKEN_FIELD_NAME = "io_bare_csrf_token"
 
-CSRF_BARE_TOKEN_FIELD_NAME = "bare_csrf_token"
+
+@dataclass
+class IoCSRFConfig:
+    salt_value: str
+    token_field_name: str
+    bare_token_field_name: str
+    token_http_header_name: str
+    token_ttl: int
 
 
-class CSRF:
-    def __init__(self):
-        pass
+class IoCSRF:
+    @staticmethod
+    def get_config() -> IoCSRFConfig:
+        token_ttl = current_app.config.get(
+            "IO_CSRF_TOKEN_TTL", DEFAULT_CSRF_TOKEN_TTL)
+        token_field_name = current_app.config.get(
+            "IO_CSRF_TOKEN_FIELD_NAME", DEFAULT_CSRF_TOKEN_FIELD_NAME)
+        token_http_header_name = current_app.config.get(
+            "IO_CSRF_TOKEN_HTTP_HEADER_NAME", DEFAULT_CSRF_TOKEN_HTTP_HEADER_NAME)
+        bare_token_field_name = current_app.config.get(
+            "IO_CSRF_BARE_TOKEN_FIELD_NAME", DEFAULT_CSRF_BARE_TOKEN_FIELD_NAME)
+        salt_value = current_app.config.get(
+            "IO_CSRF_TOKEN_SALT", DEFAULT_CSRF_TOKEN_SALT)
+
+        return IoCSRFConfig(token_http_header_name=token_http_header_name,
+                            salt_value=salt_value,
+                            token_field_name=token_field_name,
+                            bare_token_field_name=bare_token_field_name,
+                            token_ttl=token_ttl)
 
     @staticmethod
     def setup(app: Flask):
         app.context_processor(
-            lambda: {"get_csrf_token": CSRF.generate_token})
+            lambda: {"io_get_csrf_token": IoCSRF.generate_token})
 
-        app.config[CSRF_TOKEN_FIELD_NAME_KEY] = CSRF_TOKEN_FIELD_NAME
-
-        app.logger.info("[CSRF] initialized")
+        app.logger.info("[IoCSRF] initialized")
 
     @staticmethod
     def generate_token():
-        current_token = g.get(CSRF_TOKEN_FIELD_NAME)
+        conf = IoCSRF.get_config()
+        current_token = g.get(conf.token_field_name)
 
         if current_token:
             return current_token
 
         app_secret = str(current_app.secret_key)
-        token_session_field_name = current_app.config.get(
-            CSRF_TOKEN_FIELD_NAME_KEY, CSRF_TOKEN_FIELD_NAME)
-
         signer = URLSafeTimedSerializer(
-            secret_key=app_secret, salt=CSRF_TOKEN_SALT)
+            secret_key=app_secret, salt=conf.salt_value)
 
         new_token = secrets.token_hex(nbytes=32)
         signed_token = signer.dumps(new_token)
 
-        session[token_session_field_name] = new_token
+        session[conf.token_field_name] = new_token
 
-        setattr(g, CSRF_BARE_TOKEN_FIELD_NAME, new_token)
-        setattr(g, CSRF_TOKEN_FIELD_NAME, signed_token)
+        setattr(g, conf.bare_token_field_name, new_token)
+        setattr(g, conf.token_field_name, signed_token)
 
         return signed_token
 
     @staticmethod
     def validate_token(signed_token: str | None):
-        token_ttl = 600  # 10 mins
+        conf = IoCSRF.get_config()
         app_secret = str(current_app.secret_key)
 
-        session_csrf_token = session.get(CSRF_TOKEN_FIELD_NAME)
+        session_csrf_token = session.get(conf.token_field_name)
 
         if not session_csrf_token or not signed_token:
             part = "session" if not session_csrf_token else "request"
             raise CSRFValidationException(f"missing CSRF token in {part}")
 
         signer = URLSafeTimedSerializer(
-            secret_key=app_secret, salt=CSRF_TOKEN_SALT)
+            secret_key=app_secret, salt=conf.salt_value)
 
         try:
-            token = signer.loads(s=signed_token, max_age=token_ttl)
+            token = signer.loads(s=signed_token, max_age=conf.token_ttl)
 
         except Exception as e:
             raise CSRFValidationException("CSRF token loading error") from e
@@ -75,7 +96,9 @@ class CSRF:
 
     @staticmethod
     def get_csrf_token_for_current_request():
-        field_name = current_app.config.get(CSRF_TOKEN_FIELD_NAME_KEY)
+        conf = IoCSRF.get_config()
+
+        field_name = current_app.config.get(conf.token_field_name)
 
         if not field_name:
             return None
@@ -85,7 +108,7 @@ class CSRF:
         if form_token:
             return form_token
 
-        header_token = request.headers.get(CSRF_TOKEN_HTTP_HEADER_NAME)
+        header_token = request.headers.get(conf.token_http_header_name)
 
         if header_token:
             return header_token
@@ -97,8 +120,8 @@ class CSRF:
         is_valid = False
 
         try:
-            current_request_token = CSRF.get_csrf_token_for_current_request()
-            CSRF.validate_token(signed_token=current_request_token)
+            current_request_token = IoCSRF.get_csrf_token_for_current_request()
+            IoCSRF.validate_token(signed_token=current_request_token)
 
             is_valid = True
 

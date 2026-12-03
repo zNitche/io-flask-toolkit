@@ -28,3 +28,10 @@ class Config:
     IO_AUTHENTICATION_LOGGED_IN_ROUTE = "core.root"
     IO_AUTHENTICATION_PASSWORD_CHECK_ROUTE = None
     IO_AUTHENTICATION_DEFAULT_AUTH_TOKEN_TTL = 500
+
+    # io csrf
+    IO_CSRF_TOKEN_SALT = "io_flask_toolkit_salt"
+    IO_CSRF_TOKEN_TTL = 600
+    IO_CSRF_TOKEN_FIELD_NAME = "io_csrf_token"
+    IO_CSRF_TOKEN_HTTP_HEADER_NAME = "X-IO-CSRF-TOKEN"
+    IO_CSRF_BARE_TOKEN_FIELD_NAME = "io_bare_csrf_token"

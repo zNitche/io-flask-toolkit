@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import abort, request
-from io_flask_toolkit.io_csrf.csrf import CSRF
+from io_flask_toolkit.io_csrf.csrf import IoCSRF
 
 
 def csrf_protected(skipped_methods=["GET"]):
@@ -8,7 +8,7 @@ def csrf_protected(skipped_methods=["GET"]):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             if request.method not in skipped_methods:
-                valid = CSRF.check_csrf_protected_request()
+                valid = IoCSRF.check_csrf_protected_request()
 
                 if not valid:
                     abort(403)
