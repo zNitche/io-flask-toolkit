@@ -3,7 +3,7 @@ from uuid import uuid4
 from dataclasses import dataclass
 from datetime import datetime
 from flask import g, session
-from io_flask_toolkit.extension_dep_module import ExtensionDepModule
+from io_flask_toolkit.core import ExtensionDepModule
 from io_flask_toolkit.io_extras import IoInMemoryDatabase
 from io_flask_toolkit.io_authentication.models.io_base_user_model import IoBaseUserModel
 

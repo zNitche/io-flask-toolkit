@@ -1,0 +1,1 @@
+from io_flask_toolkit.core.extension_dep_module import ExtensionDepModule

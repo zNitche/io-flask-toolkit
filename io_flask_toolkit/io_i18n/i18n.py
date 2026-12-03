@@ -2,7 +2,7 @@ from typing import Any
 import os
 import json
 from flask import Flask, has_app_context, request, redirect
-from io_flask_toolkit.extension_dep_module import ExtensionDepModule
+from io_flask_toolkit.core import ExtensionDepModule
 from urllib.parse import urlencode
 
 

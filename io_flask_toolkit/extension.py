@@ -11,6 +11,7 @@ FLASK_EXTENSION_NAME = "io_flask_toolkit"
 # for pylance
 if TYPE_CHECKING:
     from io_flask_toolkit.io_extras import IoInMemoryDatabase
+    from io_flask_toolkit.core import ExtensionDepModule
 
 
 class IoFlaskToolkit:
@@ -18,9 +19,11 @@ class IoFlaskToolkit:
         self.__authentication_manager: IoAuthenticationManager | None = None
         self.__i18n: IoI18n | None = None
 
+        self.__dependent_modules: dict[str, object] = {}
+
     @property
     def modules(self):
-        return [self.__authentication_manager, self.__i18n]
+        return self.__dependent_modules
 
     @staticmethod
     def get_from_current_app() -> IoFlaskToolkit:
@@ -30,16 +33,6 @@ class IoFlaskToolkit:
             raise Exception("IoFlaskToolkit has not been initialized")
 
         return extension
-    
-    @staticmethod
-    def get_module_from_current_app[T](mod: type[T]) -> T:
-        extension = IoFlaskToolkit.get_from_current_app()
-
-        for module in extension.modules:
-            if isinstance(module, mod):
-                return module
-            
-        raise Exception(f"no available module for {mod.__name__}")
 
     @property
     def i18n(self):
@@ -66,15 +59,20 @@ class IoFlaskToolkit:
                                                                 logged_in_route=logged_in_route,
                                                                 password_authentication_route=password_authentication_route,
                                                                 default_auth_token_ttl=default_auth_token_ttl)
-
+        
         app.context_processor(lambda: {
                               "io_current_user": lambda: self.__authentication_manager.current_user})  # type: ignore
+        
+        self.__dependent_modules[IoAuthenticationManager.__name__] = self.__authentication_manager
+
 
     def init_io_i18n(self, app: Flask, translations_path: str,
                      lang_query_key: str = "lang", default_lang: str = "en"):
         self.__i18n = IoI18n(translations_path=translations_path,
                              lang_query_key=lang_query_key, default_lang=default_lang)
         self.__i18n.setup(app)
+
+        self.__dependent_modules[IoI18n.__name__] = self.__i18n
 
     def __before_request(self):
         if self.__i18n:
