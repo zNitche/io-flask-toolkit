@@ -20,6 +20,9 @@ class IoI18n(ExtensionDepModule):
     def lang_query_key(self):
         return self.__lang_query_key
 
+    def current_language(self):
+        return request.args.get(self.lang_query_key)
+
     def __load_translations(self):
         if not os.path.exists(self.__translations_path):
             raise Exception(
@@ -77,6 +80,8 @@ class IoI18n(ExtensionDepModule):
         app.logger.info(
             f"[I18n] {len(self.__translations.keys())} translation files has been loaded")
 
+        app.context_processor(lambda: {
+                              "io_i18n_current_lang": self.current_language()})
         app.context_processor(lambda: {"io_i18n": self.t})
 
         app.logger.info("[I18n] has been initialized")
