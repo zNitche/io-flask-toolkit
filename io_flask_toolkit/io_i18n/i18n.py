@@ -2,11 +2,11 @@ from typing import Any
 import os
 import json
 from flask import Flask, has_app_context, request, redirect
-from io_flask_toolkit.extension_module import ExtensionModule
+from io_flask_toolkit.extension_dep_module import ExtensionDepModule
 from urllib.parse import urlencode
 
 
-class IoI18n(ExtensionModule):
+class IoI18n(ExtensionDepModule):
     def __init__(self, translations_path: str,
                  lang_query_key: str = "lang", default_lang: str = "en"):
 
