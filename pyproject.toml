@@ -21,7 +21,7 @@ classifiers = [
     "License :: MIT License",
     "Operating System :: OS Independent",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
 [project.optional-dependencies]
 base = [
