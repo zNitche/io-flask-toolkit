@@ -48,6 +48,9 @@ class IoFlaskToolkit:
                                                                 password_authentication_route=password_authentication_route,
                                                                 default_auth_token_ttl=default_auth_token_ttl)
 
+        app.context_processor(lambda: {
+                              "io_current_user": lambda: self.__authentication_manager.current_user})  # type: ignore
+
     def init_io_i18n(self, app: Flask, translations_path: str,
                      lang_query_key: str = "lang", default_lang: str = "en"):
         self.__i18n = IoI18n(translations_path=translations_path,
@@ -59,7 +62,7 @@ class IoFlaskToolkit:
             res = self.__i18n.before_request()
             if res is not None:
                 return res
-            
+
     def __teardown_appcontext(self, exception=None):
         pass
 
