@@ -4,6 +4,7 @@ from io_flask_toolkit import IoFlaskToolkit
 from io_flask_toolkit.io_logging import IoAppLogging
 from io_flask_toolkit.io_db import IoDatabase
 from io_flask_toolkit.io_extras import IoInMemoryDatabase
+from io_flask_toolkit.io_csrf import IoCSRF
 
 
 db = IoDatabase()
@@ -66,6 +67,8 @@ def create_app(config_class=Config):
     __setup_app_logging(app)
     __setup_in_memory_databases(app)
     __setup_db(app)
+
+    IoCSRF.setup(app)
 
     with app.app_context():
         __register_blueprints(app)

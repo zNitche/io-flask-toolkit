@@ -4,6 +4,8 @@ import secrets
 from dataclasses import dataclass
 from io_flask_toolkit.io_csrf.exceptions import CSRFValidationException
 
+# Different approach, keep this one stateless
+
 DEFAULT_CSRF_TOKEN_TTL = 600  # 10min
 DEFAULT_CSRF_TOKEN_SALT = "io_flask_toolkit_salt"
 DEFAULT_CSRF_TOKEN_FIELD_NAME = "io_csrf_token"
