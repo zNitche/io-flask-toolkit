@@ -57,16 +57,19 @@ class IoCSRF:
         if current_token:
             return current_token
 
-        app_secret = str(current_app.secret_key)
         signer = URLSafeTimedSerializer(
-            secret_key=app_secret, salt=conf.salt_value)
+            secret_key=str(current_app.secret_key),
+            salt=conf.salt_value)
 
-        new_token = secrets.token_hex(nbytes=32)
-        signed_token = signer.dumps(new_token)
+        bare_token = session.get(conf.token_field_name)
 
-        session[conf.token_field_name] = new_token
+        if not bare_token:
+            bare_token = secrets.token_hex(nbytes=32)
+            session[conf.token_field_name] = bare_token
 
-        setattr(g, conf.bare_token_field_name, new_token)
+        signed_token = signer.dumps(bare_token)
+
+        setattr(g, conf.bare_token_field_name, bare_token)
         setattr(g, conf.token_field_name, signed_token)
 
         return signed_token
@@ -74,8 +77,6 @@ class IoCSRF:
     @staticmethod
     def validate_token(signed_token: str | None):
         conf = IoCSRF.get_config()
-        app_secret = str(current_app.secret_key)
-
         session_csrf_token = session.get(conf.token_field_name)
 
         if not session_csrf_token or not signed_token:
@@ -83,7 +84,7 @@ class IoCSRF:
             raise CSRFValidationException(f"missing CSRF token in {part}")
 
         signer = URLSafeTimedSerializer(
-            secret_key=app_secret, salt=conf.salt_value)
+            secret_key=str(current_app.secret_key), salt=conf.salt_value)
 
         try:
             token = signer.loads(s=signed_token, max_age=conf.token_ttl)
@@ -119,15 +120,13 @@ class IoCSRF:
 
     @staticmethod
     def check_csrf_protected_request():
-        is_valid = False
-
         try:
             current_request_token = IoCSRF.get_csrf_token_for_current_request()
             IoCSRF.validate_token(signed_token=current_request_token)
 
-            is_valid = True
+            return True
 
         except CSRFValidationException as e:
             current_app.logger.exception(e)
 
-        return is_valid
+        return False
