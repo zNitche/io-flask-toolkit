@@ -1,6 +1,7 @@
 ### toolkit
 
 - [x] IoFlaskToolkit - modules customization (like __setup_io_authentication())
+- [ ] modules refactoring so `from io_flask_toolkit.io_i18n.i18n import IoI18n` becomes `from io_flask_toolkit.io_i18n.module import IoI18n`
 - [ ] safeguards for modules imports for non 'all' installation
 
 #### io_authentication
@@ -12,8 +13,11 @@
 ##### io_db
 -
 
+##### io_static
+- [ ] extract static files caching from io_extras
+
 ##### io_extras
-- [ ] add static files caching to io_extras
+- [x] add static files caching to io_extras
 
 ##### io_i18n
 - [x] customization
@@ -27,7 +31,8 @@
 -
 
 ##### io_cors
-ToDo
+- IoCORS configurable class
+- modifying response via flask's after_request
 
 ### flask app
 - [ ] integration of all modules & example usage
