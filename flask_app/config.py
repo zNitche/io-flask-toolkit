@@ -3,8 +3,6 @@ import os
 
 
 PROJECT_ROOT = os.path.abspath(os.path.dirname(__file__))
-APP_ROOT = os.path.abspath(os.path.join(
-    os.path.dirname(__file__), 'io_flask_app'))
 
 load_dotenv(".env")
 
