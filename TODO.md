@@ -14,7 +14,7 @@
 -
 
 ##### io_static
-- [ ] extract static files caching from io_extras
+- [x] extract static files caching from io_extras
 
 ##### io_extras
 - [x] add static files caching to io_extras
@@ -23,6 +23,7 @@
 - [x] customization
 - [x] registration hooks
 - [x] remove i18n from session details, add lang query param via bundled decorator
+- [ ] selectable localizable routes
 
 ##### io_forms
 - [ ] more built-in inputs like select & radio
