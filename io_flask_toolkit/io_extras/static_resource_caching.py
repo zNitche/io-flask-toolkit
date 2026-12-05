@@ -23,12 +23,13 @@ def __sanitize_path(path: str) -> str:
 
 def setup_app(app: Flask):
     app.context_processor(
-        lambda: {"get_static_resource": get_static_resource})
-    app.add_url_rule(rule="/static/<path:str>", endpoint="static",
+        lambda: {"get_static_resource": get_static_resource_context_processor})
+    app.add_url_rule(rule="/static/<path:filename>", endpoint="static",
                      view_func=static_content_handler)
 
 
-def get_static_resource(path: str, cache_time: int | None = None):
+def get_static_resource_context_processor(path: str,
+                                          cache_time: int | None = 3600):
     e_path = quote(path, safe="/")
     return url_for('static', filename=e_path, cache_time=cache_time)
 

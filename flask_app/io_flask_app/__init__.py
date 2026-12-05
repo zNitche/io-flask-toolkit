@@ -3,7 +3,7 @@ from config import Config
 from io_flask_toolkit import IoFlaskToolkit
 from io_flask_toolkit.io_logging import IoAppLogging
 from io_flask_toolkit.io_db import IoDatabase
-from io_flask_toolkit.io_extras import IoInMemoryDatabase
+from io_flask_toolkit.io_extras import IoInMemoryDatabase, static_resource_caching
 from io_flask_toolkit.io_csrf import IoCSRF
 
 
@@ -29,7 +29,7 @@ def __setup_in_memory_databases(app: Flask):
     auth_in_memo_db.setup(server_address=in_memory_db_address,
                           server_port=in_memory_db_port,
                           flush=False if is_debug else True)
-    
+
 
 def __setup_app_logging(app: Flask):
     app_logging = IoAppLogging(
@@ -50,14 +50,15 @@ def __setup_db(app: Flask):
 
 def __setup_io_flask_toolkit(app: Flask, db_models):
     io_flask_toolkit.init_io_authentication(
-            app=app, in_memory_db=auth_in_memo_db, user_model=db_models.User)
+        app=app, in_memory_db=auth_in_memo_db, user_model=db_models.User)
     io_flask_toolkit.init_io_i18n(app=app, translations_path="./lang")
 
     io_flask_toolkit.init_app(app=app)
 
 
 def create_app(config_class=Config):
-    app = Flask(__name__, instance_relative_config=False)
+    app = Flask(__name__, instance_relative_config=False,
+                static_folder=None)
 
     app.secret_key = "debug_secret"
     app.config.from_object(config_class)
@@ -69,6 +70,7 @@ def create_app(config_class=Config):
     __setup_db(app)
 
     IoCSRF.setup(app)
+    static_resource_caching.setup_app(app)
 
     with app.app_context():
         __register_blueprints(app)
