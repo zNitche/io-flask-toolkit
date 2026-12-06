@@ -23,7 +23,7 @@
 - [x] customization
 - [x] registration hooks
 - [x] remove i18n from session details, add lang query param via bundled decorator
-- [ ] selectable localizable routes
+- [x] selectable localizable routes
 
 ##### io_forms
 - [ ] more built-in inputs like select & radio

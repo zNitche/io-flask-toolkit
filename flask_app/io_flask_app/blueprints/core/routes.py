@@ -8,9 +8,8 @@ core_blueprint = Blueprint("core", __name__, template_folder="templates",
 
 
 @core_blueprint.route("/", methods=["GET"])
-# @login_required
 @io_localizable
-def root(io_lang: str):
+def root():
     return render_template("home.html")
 
 

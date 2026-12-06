@@ -15,10 +15,19 @@ class IoI18n(ExtensionDepModule):
         self.__translations_path = translations_path
 
         self.__translations: dict[str, dict[str, Any]] = {}
+        self.__localizable_endpoints: list[str] = []
 
     @property
     def lang_query_key(self):
         return self.__lang_query_key
+    
+    @property
+    def localizable_endpoints(self):
+        return self.__localizable_endpoints
+    
+    def add_endpoint_to_localizables(self, endpoint: str):
+        if endpoint not in self.__localizable_endpoints:
+            self.__localizable_endpoints.append(endpoint)
 
     def current_language(self):
         return request.args.get(self.lang_query_key)
@@ -90,6 +99,9 @@ class IoI18n(ExtensionDepModule):
         if not has_app_context():
             raise Exception(
                 "[IoI18n] i18n before request handler called outside app context")
+
+        if request.endpoint not in self.__localizable_endpoints:
+            return
 
         current_req_lang_key = request.args.get(self.__lang_query_key)
         if (current_req_lang_key is not None) and (current_req_lang_key in self.__translations.keys()):

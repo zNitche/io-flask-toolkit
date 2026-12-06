@@ -5,13 +5,13 @@ from io_flask_toolkit.io_authentication import IoAuthenticationManager, IoBaseUs
 from flask import Flask, current_app
 from typing import TYPE_CHECKING
 
-FLASK_EXTENSION_NAME = "io_flask_toolkit"
-
-
 # for pylance
 if TYPE_CHECKING:
     from io_flask_toolkit.io_extras.optional.in_memory_db import IoInMemoryDatabase
     from io_flask_toolkit.core import ExtensionDepModule
+
+
+FLASK_EXTENSION_NAME = "io_flask_toolkit"
 
 
 class IoFlaskToolkit:
