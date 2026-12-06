@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import abort, request
-from io_flask_toolkit.io_csrf.csrf import IoCSRF
+from io_flask_toolkit.io_csrf.module import IoCSRF
 
 
 def csrf_protected(skipped_methods=["GET"]):
