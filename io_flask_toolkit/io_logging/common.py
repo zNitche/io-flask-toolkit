@@ -1,13 +1,13 @@
 import os
-from logging import Logger, Formatter, StreamHandler
+import logging
 from logging.handlers import TimedRotatingFileHandler
 
 
-def setup(logger: Logger, logs_path: str | None, is_debug: bool, backup_log_files_count: int | None):
+def setup(logger: logging.Logger, logs_path: str | None, is_debug: bool, backup_log_files_count: int | None):
     if is_debug:
-        logger.setLevel("DEBUG")
+        logger.setLevel(logging.DEBUG)
     else:
-        logger.setLevel("INFO")
+        logger.setLevel(logging.INFO)
 
     setup_serial(logger=logger)
 
@@ -26,16 +26,16 @@ def set_logs_path(filename: str | None, path: str | None) -> str | None:
     return os.path.join(path, filename)
 
 
-def setup_serial(logger: Logger):
+def setup_serial(logger: logging.Logger):
     formatter = get_formatter(with_day=False)
 
-    console_logger = StreamHandler()
+    console_logger = logging.StreamHandler()
     console_logger.setFormatter(formatter)
 
     logger.addHandler(console_logger)  # type: ignore
 
 
-def setup_logs_file(logger: Logger, path: str, backup_log_files_count: int):
+def setup_logs_file(logger: logging.Logger, path: str, backup_log_files_count: int):
     formatter = get_formatter()
 
     file_handler = TimedRotatingFileHandler(filename=path,
@@ -47,10 +47,10 @@ def setup_logs_file(logger: Logger, path: str, backup_log_files_count: int):
     logger.addHandler(file_handler)  # type: ignore
 
 
-def get_formatter(with_day: bool = True) -> Formatter:
+def get_formatter(with_day: bool = True) -> logging.Formatter:
     format = "%Y-%m-%d %H:%M:%S" if with_day else "%H:%M:%S"
 
-    formatter = Formatter(
+    formatter = logging.Formatter(
         "{asctime} - {name} - {levelname} - {message}",
         style="{",
         datefmt=format,
