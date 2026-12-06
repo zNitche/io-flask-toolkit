@@ -12,7 +12,7 @@ class Config:
     APP_DIR_PATH = os.path.join(CURRENT_DIR, "io_flask_app")
     MIGRATIONS_DIR_PATH = os.path.join(CURRENT_DIR, "database", "migrations")
 
-    DEBUG_MODE = int(os.getenv("DEBUG", 0))
+    DEBUG = int(os.getenv("DEBUG", 0))
 
     LOGS_DIR_PATH = os.path.join(CURRENT_DIR, "logs")
 
