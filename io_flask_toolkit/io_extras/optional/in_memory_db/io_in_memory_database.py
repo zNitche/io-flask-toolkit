@@ -1,4 +1,10 @@
-from whimdb import Client
+try:
+    from whimdb import Client
+except ImportError as e:
+    raise Exception(
+        "whimdb can't be imported, make sure toolkit "
+        "has been installed with 'in_memory_db' support") from e
+
 import json
 
 

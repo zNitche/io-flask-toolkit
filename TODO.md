@@ -2,7 +2,7 @@
 
 - [x] IoFlaskToolkit - modules customization (like __setup_io_authentication())
 - [x] modules refactoring so `from io_flask_toolkit.io_i18n.i18n import IoI18n` becomes `from io_flask_toolkit.io_i18n.module import IoI18n`
-- [ ] safeguards for modules imports for non 'all' installation
+- [x] safeguards for modules imports for non 'all' installation
 
 #### io_authentication
 - [x] IoAuthenticationManager customization (via direct class args or flask config)

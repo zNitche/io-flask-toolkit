@@ -3,7 +3,7 @@ from config import Config
 from io_flask_toolkit import IoFlaskToolkit
 from io_flask_toolkit.io_logging import IoAppLogging
 from io_flask_toolkit.io_db import IoDatabase
-from io_flask_toolkit.io_extras import IoInMemoryDatabase
+from io_flask_toolkit.io_extras.optional.in_memory_db import IoInMemoryDatabase
 from io_flask_toolkit.io_csrf import IoCSRF
 from io_flask_toolkit.io_static import IoStatic
 

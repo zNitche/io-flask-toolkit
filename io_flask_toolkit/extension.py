@@ -10,7 +10,7 @@ FLASK_EXTENSION_NAME = "io_flask_toolkit"
 
 # for pylance
 if TYPE_CHECKING:
-    from io_flask_toolkit.io_extras import IoInMemoryDatabase
+    from io_flask_toolkit.io_extras.optional.in_memory_db import IoInMemoryDatabase
     from io_flask_toolkit.core import ExtensionDepModule
 
 
