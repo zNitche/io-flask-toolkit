@@ -115,4 +115,4 @@ class IoI18n(ExtensionDepModule):
         if (current_req_lang_key is not None) and (current_req_lang_key in self.__translations.keys()):
             return
 
-        self.redirect_to_localized_route()
+        return self.redirect_to_localized_route()
