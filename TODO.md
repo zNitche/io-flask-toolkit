@@ -32,8 +32,8 @@
 -
 
 ##### io_cors
-- IoCORS configurable class
-- modifying response via flask's after_request
+- [x] IoCORS configurable class
+- [ ] modifying response via flask's after_request
 
 ### flask app
 - [ ] integration of all modules & example usage

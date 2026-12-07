@@ -6,6 +6,7 @@ from io_flask_toolkit.io_db import IoDatabase
 from io_flask_toolkit.io_extras.optional.in_memory_db import IoInMemoryDatabase
 from io_flask_toolkit.io_csrf import IoCSRF
 from io_flask_toolkit.io_static import IoStatic
+from io_flask_toolkit.io_cors import IoCORS
 
 
 db = IoDatabase()
@@ -19,6 +20,7 @@ def __register_blueprints(app: Flask):
 
     app.register_blueprint(blueprints.errors_blueprint)
     app.register_blueprint(blueprints.core_blueprint)
+    app.register_blueprint(blueprints.api_blueprint)
 
 
 def __setup_in_memory_databases(app: Flask):
@@ -70,12 +72,15 @@ def create_app(config_class=Config):
     __setup_in_memory_databases(app)
     __setup_db(app)
 
+    # has to be registered before any other before_request handlers
+    IoCORS().setup(app)
+
     IoCSRF.setup(app)
     IoStatic.setup(app)
 
     with app.app_context():
-        __register_blueprints(app)
         __setup_io_flask_toolkit(app, models)
+        __register_blueprints(app)
 
         app.logger.info(msg="app has been created")
 
