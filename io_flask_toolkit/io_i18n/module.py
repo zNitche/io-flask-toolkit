@@ -15,19 +15,19 @@ class IoI18n(ExtensionDepModule):
         self.__translations_path = translations_path
 
         self.__translations: dict[str, dict[str, Any]] = {}
-        self.__localizable_endpoints: list[str] = []
+        self.__localizable_endpoints: set[str] = set()
 
     @property
     def lang_query_key(self):
         return self.__lang_query_key
-    
+
     @property
     def localizable_endpoints(self):
         return self.__localizable_endpoints
     
     def add_endpoint_to_localizables(self, endpoint: str):
         if endpoint not in self.__localizable_endpoints:
-            self.__localizable_endpoints.append(endpoint)
+            self.__localizable_endpoints.add(endpoint)
 
     def current_language(self):
         return request.args.get(self.lang_query_key)
@@ -95,6 +95,14 @@ class IoI18n(ExtensionDepModule):
 
         app.logger.info("[I18n] has been initialized")
 
+    def redirect_to_localized_route(self):
+        query_params = request.args.to_dict()
+        query_params[self.__lang_query_key] = self.__default_lang
+
+        target_url = f"{request.path}?{urlencode(query_params)}"
+
+        return redirect(target_url, code=302)
+
     def before_request(self):
         if not has_app_context():
             raise Exception(
@@ -107,9 +115,4 @@ class IoI18n(ExtensionDepModule):
         if (current_req_lang_key is not None) and (current_req_lang_key in self.__translations.keys()):
             return
 
-        query_params = request.args.to_dict()
-        query_params[self.__lang_query_key] = self.__default_lang
-
-        target_url = f"{request.path}?{urlencode(query_params)}"
-
-        return redirect(target_url, code=302)
+        self.redirect_to_localized_route()
