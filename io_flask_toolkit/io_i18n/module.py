@@ -102,17 +102,23 @@ class IoI18n(ExtensionDepModule):
         target_url = f"{request.path}?{urlencode(query_params)}"
 
         return redirect(target_url, code=302)
+    
+    def should_add_localization_query_param(self) -> bool:
+        if request.endpoint not in self.__localizable_endpoints:
+            return False
+
+        current_req_lang_key = request.args.get(self.__lang_query_key)
+        if (current_req_lang_key is not None) and (current_req_lang_key in self.__translations.keys()):
+            return False
+        
+        return True
 
     def before_request(self):
         if not has_app_context():
             raise Exception(
                 "[IoI18n] i18n before request handler called outside app context")
 
-        if request.endpoint not in self.__localizable_endpoints:
-            return
-
-        current_req_lang_key = request.args.get(self.__lang_query_key)
-        if (current_req_lang_key is not None) and (current_req_lang_key in self.__translations.keys()):
+        if not self.should_add_localization_query_param():
             return
 
         return self.redirect_to_localized_route()
