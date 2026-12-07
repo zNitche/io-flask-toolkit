@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from flask import Flask, Response, request, abort, make_response
+from flask import Flask, Response, request, make_response
 
 
 class IoCORS:
@@ -29,7 +29,10 @@ class IoCORS:
         app.after_request(self.after_request_handler)
 
     def before_request_handler(self):
-        self.__preflight_check()
+        res = self.__preflight_check()
+
+        if res is not None:
+            return res
 
     def after_request_handler(self, response: Response):
         response = self.__post_request(response)
@@ -42,8 +45,9 @@ class IoCORS:
     def __preflight_check(self):
         origin = request.headers.get("Origin")
 
-        if origin and origin not in self.__allowed_origins:
-            abort(404)
+        if "*" not in self.__allowed_origins:
+            if origin and origin not in self.__allowed_origins:
+                return Response(status=403, response="Origin not allowed")
 
         if request.method != "OPTIONS":
             return
@@ -56,6 +60,8 @@ class IoCORS:
         
         if self.__include_vary_header is not None:
             response.headers["Access-Control-Max-Age"] = self.__include_vary_header
+
+        return response
 
     def __post_request(self, response: Response) -> Response:
         origin = request.headers.get("Origin")
