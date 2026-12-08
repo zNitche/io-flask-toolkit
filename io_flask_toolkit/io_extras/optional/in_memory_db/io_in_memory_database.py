@@ -25,6 +25,15 @@ class IoInMemoryDatabase:
         self.__client = Client(addr=server_address,
                                port=server_port, database_id=self.db_id)
 
+        try:
+            res = self.client.echo()
+
+            if not res:
+                raise Exception("echo request has failed")
+        except ConnectionRefusedError as e:
+            raise Exception(
+                f"can't connect to whimdb server at {server_address}:{server_port}") from e
+
         if flush:
             self.flush_db()
 
