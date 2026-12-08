@@ -27,6 +27,7 @@
 
 ##### io_forms
 - [ ] more built-in inputs like select & radio
+- [ ] customizable validators and inputs (external) 
 
 ##### io_logging
 -
@@ -35,7 +36,7 @@
 - [x] IoCORS configurable class
 - [x] modifying response via flask's after_request
 - [ ] decorator for per route cors override
-- [ ] tweak IoCORS to support per url (e.g. /api/*) cors rules
+- [x] tweak IoCORS to support per url (e.g. /api/*) cors rules
 
 ### flask app
 - [ ] integration of all modules & example usage
