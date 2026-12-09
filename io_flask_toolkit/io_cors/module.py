@@ -6,10 +6,10 @@ from flask import Flask, Response, request, make_response
 
 @dataclass
 class CorsRouteRules:
-    allowed_origins: set[str]
-    allowed_methods: set[str]
-    allowed_headers: set[str]
-    exposed_headers: set[str] | None
+    allowed_origins: list[str]
+    allowed_methods: list[str]
+    allowed_headers: list[str]
+    exposed_headers: list[str] | None
     allow_credentials: bool
     max_age: int | None
     include_vary_header: bool
@@ -21,10 +21,10 @@ class IoCORS:
 
     def __get_default_ruleset(self) -> dict[str, CorsRouteRules]:
         return {
-            r".*": CorsRouteRules(allowed_origins={"*"},
-                                  allowed_methods={"GET", "HEAD", "POST", "OPTIONS", "PUT",
-                                                   "PATCH", "DELETE"},
-                                  allowed_headers={"*"},
+            r".*": CorsRouteRules(allowed_origins=["*"],
+                                  allowed_methods=["GET", "HEAD", "POST", "OPTIONS", "PUT",
+                                                   "PATCH", "DELETE"],
+                                  allowed_headers=["*"],
                                   exposed_headers=None,
                                   allow_credentials=False,
                                   max_age=None,
