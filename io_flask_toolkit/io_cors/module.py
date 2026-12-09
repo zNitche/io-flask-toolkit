@@ -1,6 +1,6 @@
 import re
 from flask import Flask, Response, request, make_response, Request
-from .core import CorsRouteRules, is_origin_allowed, \
+from io_flask_toolkit.io_cors.core import CorsRouteRules, is_origin_allowed, \
     create_list, is_preflight, get_origin_for_response, get_ruleset_for_override
 
 
