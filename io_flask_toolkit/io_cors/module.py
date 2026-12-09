@@ -1,7 +1,7 @@
 import re
-from flask import Flask, Response, request, make_response
+from flask import Flask, Response, request, make_response, Request
 from .core import CorsRouteRules, is_origin_allowed, \
-    create_list, is_preflight, get_origin_for_response
+    create_list, is_preflight, get_origin_for_response, get_ruleset_for_override
 
 
 class IoCORS:
@@ -10,19 +10,17 @@ class IoCORS:
 
     def __get_default_ruleset(self) -> dict[str, CorsRouteRules]:
         return {
-            r".*": CorsRouteRules(allowed_origins=["*"],
-                                  allowed_methods=["GET", "HEAD", "POST", "OPTIONS", "PUT",
-                                                   "PATCH", "DELETE"],
-                                  allowed_headers=["*"],
-                                  exposed_headers=None,
-                                  allow_credentials=False,
-                                  max_age=None,
-                                  include_vary_header=True)
+            r".*": CorsRouteRules()
         }
 
-    def __get_rules_for_route(self, route: str) -> CorsRouteRules | None:
+    def __get_rules_for_route(self, request: Request) -> CorsRouteRules | None:
+        ruleset_override = get_ruleset_for_override(request)
+
+        if ruleset_override:
+            return ruleset_override
+
         for rule_key in self.__ruleset.keys():
-            if bool(re.match(rule_key, route)):
+            if bool(re.match(rule_key, request.path)):
                 return self.__ruleset[rule_key]
 
         return None
@@ -43,7 +41,7 @@ class IoCORS:
         return response
 
     def __pre_request(self):
-        ruleset = self.__get_rules_for_route(request.path)
+        ruleset = self.__get_rules_for_route(request)
 
         if ruleset is None:
             return
@@ -78,7 +76,7 @@ class IoCORS:
         return response
 
     def __post_request(self, response: Response) -> Response:
-        ruleset = self.__get_rules_for_route(request.path)
+        ruleset = self.__get_rules_for_route(request)
 
         if ruleset is None:
             return response
