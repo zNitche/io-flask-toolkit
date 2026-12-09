@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 import re
-from flask import Flask, Response, request, make_response
+from flask import Flask, Response, request, make_response, Request
 
 
 @dataclass
@@ -43,7 +43,7 @@ class IoCORS:
         app.after_request(self.after_request_handler)
 
     def before_request_handler(self):
-        res = self.__preflight_check()
+        res = self.__pre_request()
 
         if res is not None:
             return res
@@ -56,30 +56,45 @@ class IoCORS:
     def __create_list(self, seq: Iterable) -> str:
         return ", ".join(seq)
 
-    def __preflight_check(self):
+    def __is_preflight(self, request: Request) -> bool:
         origin = request.headers.get("Origin")
+
+        return (
+            request.method == "OPTIONS" 
+            and origin is not None 
+            and "Access-Control-Request-Method" in request.headers
+        )
+
+    def __pre_request(self):
         ruleset = self.__get_rules_for_route(request.path)
 
         if ruleset is None:
             return
+        
+        origin = request.headers.get("Origin")
+        resp_origin = "*" if "*" in ruleset.allowed_origins else origin
+        is_origin_allowed = origin and origin in ruleset.allowed_origins
+        
+        if self.__is_preflight(request):
+            if not "*" in ruleset.allowed_origins:
+                if not is_origin_allowed:
+                    return Response(status=403, response="Origin not allowed")
 
-        if not "*" in ruleset.allowed_origins:
-            if origin and origin not in ruleset.allowed_origins:
-                return Response(status=403, response="Origin not allowed")
+            response = make_response("", 204)
+            response.headers["Access-Control-Allow-Origin"] = resp_origin
+            response.headers["Access-Control-Allow-Methods"] = self.__create_list(
+                ruleset.allowed_methods)
+            response.headers["Access-Control-Allow-Headers"] = self.__create_list(
+                ruleset.allowed_headers)
 
-        if request.method != "OPTIONS":
-            return
+            if ruleset.max_age is not None:
+                response.headers["Access-Control-Max-Age"] = ruleset.max_age
 
-        response = make_response("", 204)
-        response.headers["Access-Control-Allow-Methods"] = self.__create_list(
-            ruleset.allowed_methods)
-        response.headers["Access-Control-Allow-Headers"] = self.__create_list(
-            ruleset.allowed_headers)
-
-        if ruleset.max_age is not None:
-            response.headers["Access-Control-Max-Age"] = ruleset.include_vary_header
-
-        return response
+            return response
+        
+        # should add exceptions for 'safe' methods like GET
+        if origin is not None and not is_origin_allowed:
+            return Response(status=403, response="Origin not allowed")
 
     def __post_request(self, response: Response) -> Response:
         ruleset = self.__get_rules_for_route(request.path)
