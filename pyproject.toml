@@ -32,7 +32,7 @@ sql = [
     "alembic==1.20.1"
 ]
 in_memory_db = [
-    "whimdb @ git+https://github.com/zNitche/whimdb.git@v1.2.9",
+    "whimdb @ git+https://github.com/zNitche/whimdb.git@v1.2.10",
 ]
 all = ["io_flask_toolkit[base,sql,in_memory_db]"]
 
