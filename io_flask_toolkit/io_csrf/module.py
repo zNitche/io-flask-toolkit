@@ -101,12 +101,7 @@ class IoCSRF:
     def get_csrf_token_for_current_request():
         conf = IoCSRF.get_config()
 
-        field_name = current_app.config.get(conf.token_field_name)
-
-        if not field_name:
-            return None
-
-        form_token = request.form.get(field_name)
+        form_token = request.form.get(conf.token_field_name)
 
         if form_token:
             return form_token
