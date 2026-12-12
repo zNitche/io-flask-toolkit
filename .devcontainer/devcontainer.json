@@ -1,0 +1,18 @@
+{
+    "name": "iotk_worker_devcontainer",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "iotk_worker",
+    "overrideCommand": true,
+    "containerUser": "iotk_worker",
+    "workspaceFolder": "/home/iotk_worker/workspace",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.vscode-pylance",
+                "ms-python.python",
+                "ms-python.autopep8",
+                "ms-python.debugpy"
+            ]
+        }
+    }
+}

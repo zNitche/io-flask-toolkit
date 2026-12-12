@@ -1,0 +1,9 @@
+services:
+  iotk_worker:
+    container_name: iotk_devcontainer
+    build: .
+    restart: "no"
+    user: "iotk_worker"
+    volumes:
+      - ..:/home/iotk_worker/workspace
+      - /etc/localtime:/etc/localtime:ro
