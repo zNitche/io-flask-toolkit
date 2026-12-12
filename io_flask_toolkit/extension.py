@@ -3,12 +3,8 @@
 from io_flask_toolkit.io_i18n import IoI18n
 from io_flask_toolkit.io_authentication import IoAuthenticationManager, IoBaseUserModel
 from flask import Flask, current_app
-from typing import TYPE_CHECKING
-
-# for pylance
-if TYPE_CHECKING:
-    from io_flask_toolkit.io_extras.optional.in_memory_db import IoInMemoryDatabase
-    from io_flask_toolkit.core import ExtensionDepModule
+from typing import Self
+from io_flask_toolkit.io_extras.optional.in_memory_db import IoInMemoryDatabase
 
 
 FLASK_EXTENSION_NAME = "io_flask_toolkit"
@@ -25,8 +21,8 @@ class IoFlaskToolkit:
     def modules(self):
         return self.__dependent_modules
 
-    @staticmethod
-    def get_from_current_app() -> IoFlaskToolkit:
+    @classmethod
+    def get_from_current_app(cls) -> Self:
         extension = current_app.extensions.get(FLASK_EXTENSION_NAME)
 
         if not extension:
