@@ -6,7 +6,7 @@ from io_flask_toolkit.io_cors.core import CorsRouteRules, is_origin_allowed, \
 
 class IoCORS:
     def __init__(self, ruleset: dict[str, CorsRouteRules] | None = None):
-        self.__ruleset = ruleset if ruleset else self.__get_default_ruleset()
+        self.__ruleset = ruleset if ruleset is not None else self.__get_default_ruleset()
 
     def __get_default_ruleset(self) -> dict[str, CorsRouteRules]:
         return {
